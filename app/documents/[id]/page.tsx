@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Check, Clock, NotebookText, Star } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight, Clock, NotebookText, Star } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
 import { documents, getDocument } from '@/lib/data'
+import { getLessons } from '@/lib/lessons'
 
 export function generateStaticParams() {
   return documents.map((doc) => ({ id: doc.id }))
@@ -21,6 +22,7 @@ export async function generateMetadata({
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const doc = getDocument((await params).id)
   if (!doc) notFound()
+  const lessons = getLessons(doc.id)
 
   return (
     <>
@@ -107,6 +109,45 @@ export default async function DocumentPage({ params }: { params: Promise<{ id: s
             </aside>
           </div>
         </article>
+
+        {lessons.length > 0 && (
+          <section className="mt-8" aria-labelledby="lessons-heading">
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="lessons-heading" className="text-lg font-semibold text-slate-900">
+                Nội dung bài học
+              </h2>
+              <span className="text-xs text-muted-foreground">{lessons.length} bài</span>
+            </div>
+            <ol className="mt-3 flex flex-col overflow-hidden rounded-xl border border-border bg-white">
+              {lessons.map((lesson, index) => (
+                <li key={lesson.id} className="border-b border-border last:border-b-0">
+                  <Link
+                    href={`/documents/${doc.id}/lessons/${lesson.id}`}
+                    className="group flex items-center gap-4 p-4 hover:bg-secondary/60"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-sm font-semibold text-emerald-700">
+                      {index + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-slate-900">{lesson.title}</span>
+                      <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
+                        {lesson.summary}
+                      </span>
+                    </span>
+                    <span className="hidden shrink-0 items-center gap-1 text-xs text-muted-foreground sm:flex">
+                      <Clock className="size-3.5" aria-hidden="true" />
+                      {lesson.duration}
+                    </span>
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <section className="mt-8" aria-labelledby="reviews-heading">
           <h2 id="reviews-heading" className="text-lg font-semibold text-slate-900">
